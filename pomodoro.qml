@@ -12,9 +12,11 @@ Item {
   property string moduleName
   property var settings
 
-  readonly property color fg: bar ? bar.foreground : "white"
-  readonly property color urgentColor: bar ? bar.urgent : "#a55555"
-  readonly property string fontName: bar ? bar.fontFamily : "monospace"
+  readonly property color fg: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color barFg: bar && bar.barForeground ? bar.barForeground : fg
+  readonly property color fgMuted: Qt.rgba(fg.r, fg.g, fg.b, 0.72)
+  readonly property color urgentColor: bar ? bar.urgent : Commons.Color.urgent
+  readonly property string fontName: bar ? bar.fontFamily : Style.font.family
 
   property int focusMinutes: 25
   property int breakMinutes: 5
@@ -217,7 +219,7 @@ Item {
         Text {
           anchors.verticalCenter: parent.verticalCenter
           text: root.isBreak ? "󰅶" : "󰔟"
-          color: root.running && !root.isBreak ? root.urgentColor : root.fg
+          color: root.running && !root.isBreak ? root.urgentColor : root.barFg
           font.family: root.fontName
           font.pixelSize: 13
           opacity: root.running ? 1.0 : 0.72
@@ -226,7 +228,7 @@ Item {
         Text {
           anchors.verticalCenter: parent.verticalCenter
           text: root.formattedTime
-          color: root.fg
+          color: root.barFg
           font.family: root.fontName
           font.pixelSize: 12
           opacity: root.running ? 1.0 : 0.82
@@ -269,13 +271,13 @@ Item {
       radius: 4
       anchors.verticalCenter: parent.verticalCenter
       color: (configMouse.containsMouse || root.popupOpen)
-        ? Qt.rgba(root.fg.r, root.fg.g, root.fg.b, root.popupOpen ? 0.22 : 0.14)
+        ? Qt.rgba(root.barFg.r, root.barFg.g, root.barFg.b, root.popupOpen ? 0.22 : 0.14)
         : "transparent"
 
       Text {
         anchors.centerIn: parent
         text: "󰒓"
-        color: root.fg
+        color: root.barFg
         font.family: root.fontName
         font.pixelSize: 11
         opacity: (configMouse.containsMouse || root.popupOpen) ? 1.0 : 0.55
@@ -458,7 +460,7 @@ Item {
 
             Text {
               text: root.phaseLabel + (root.running ? " · En marcha" : " · En pausa")
-              color: Qt.darker(root.fg, 1.35)
+              color: root.fgMuted
               font.family: root.fontName
               font.pixelSize: Style.font.caption
             }
@@ -531,7 +533,7 @@ Item {
 
         Text {
           text: "Ajustes rápidos"
-          color: Qt.darker(root.fg, 1.35)
+          color: root.fgMuted
           font.family: root.fontName
           font.pixelSize: Style.font.caption
         }
